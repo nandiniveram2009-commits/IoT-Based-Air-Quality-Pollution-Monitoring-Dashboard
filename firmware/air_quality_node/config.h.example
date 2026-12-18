@@ -1,0 +1,61 @@
+#ifndef CONFIG_H
+#define CONFIG_H
+
+// ---------------- Wi-Fi Credentials ----------------
+#define WIFI_SSID       "YOUR_WIFI_SSID"
+#define WIFI_PASSWORD   "YOUR_WIFI_PASSWORD"
+
+// ---------------- MQTT Configuration ----------------
+// Use a unique Node ID so your telemetry doesn't collide on public HiveMQ
+#define NODE_ID         "ncap-aqi-node-042"
+#define MQTT_BROKER     "broker.hivemq.com"
+#define MQTT_PORT       1883
+#define MQTT_TOPIC      "airquality/" NODE_ID "/data"
+#define MQTT_STATUS_TOPIC "airquality/" NODE_ID "/status"
+
+// ---------------- ThingSpeak Cloud Logging ----------------
+// Leave as placeholder if you only want MQTT; replace with your Write API Key to enable HTTP logging
+#define THINGSPEAK_ENABLED  false
+#define THINGSPEAK_API_KEY  "YOUR_THINGSPEAK_WRITE_API_KEY"
+#define THINGSPEAK_URL      "https://api.thingspeak.com/update.json"
+
+// ---------------- Hardware Pin Definitions ----------------
+#define DHT_PIN         4
+#define DHT_TYPE        DHT22
+#define MQ135_PIN       34     // Must be an ADC1 pin (GPIO 32-39) when using Wi-Fi
+#define SDS_RX_PIN      16     // Connect to SDS011 TXD
+#define SDS_TX_PIN      17     // Connect to SDS011 RXD
+
+// Optional local alert hardware (set USE_ALERT_HW to false if not wired)
+#define USE_ALERT_HW    true
+#define LED_R_PIN       25
+#define LED_G_PIN       26
+#define LED_B_PIN       27
+#define BUZZER_PIN      32
+
+// ---------------- MQ-135 Calibration Constants ----------------
+// Voltage divider ratio: (R1 + R2) / R2.
+// Use 1.5 for 10k + 20k divider (scales 5V down to 3.33V). Set to 1.0 if wired directly.
+#define MQ135_DIVIDER_RATIO 1.5f
+#define MQ135_VCC           5.0f
+#define MQ135_RL_KOHM       10.0f   // Onboard load resistor (typically 10 kOhm; check your PCB)
+#define MQ135_R0_KOHM       22.5f   // Replace with your measured clean-air Rs value from Serial Monitor
+
+// Power-law constants: ppm = a * (Rs / R0)^b
+// Calibrated so clean air (Rs/R0 = 1.0) reads ~110 and polluted air crosses >250
+#define MQ135_PARA_A        110.47f
+#define MQ135_PARA_B        -2.862f
+
+// ---------------- Sensor Offset Calibration ----------------
+#define PM25_SLOPE      1.00f
+#define PM25_OFFSET     0.00f
+#define PM10_SLOPE      1.00f
+#define PM10_OFFSET     0.00f
+#define TEMP_OFFSET     0.00f
+#define HUM_OFFSET      0.00f
+
+// ---------------- Timing Intervals ----------------
+#define PUBLISH_INTERVAL_MS     5000UL   // Publish MQTT every 5 seconds
+#define THINGSPEAK_INTERVAL_MS  20000UL  // ThingSpeak free tier requires >= 15s between posts
+
+#endif
