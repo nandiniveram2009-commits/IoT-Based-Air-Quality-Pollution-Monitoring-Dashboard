@@ -7,7 +7,6 @@ Designed for smart-city pilots, campus monitoring, and public health awareness a
 ---
 ## iot-air-quality-dashboard/
 ├── README.md
-├── LICENSE
 ├── .gitignore
 ├── docs/
 │   ├── architecture.md
