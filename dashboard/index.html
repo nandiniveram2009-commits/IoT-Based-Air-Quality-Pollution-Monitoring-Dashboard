@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>IoT Air Quality & Pollution Monitoring Dashboard</title>
+  <link rel="stylesheet" href="style.css" />
+  <!-- MQTT.js (WebSockets) & Chart.js via CDN — zero build step required -->
+  <script src="https://unpkg.com/mqtt/dist/mqtt.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.6.3/dist/chart.umd.min.js"></script>
+</head>
+<body>
+  <!-- Critical Pollution Alert Banner (hidden unless PM2.5 > 100 or Gas > 250) -->
+  <div id="alert-banner" class="alert-banner hidden" role="alert">
+    <div class="alert-banner-content">
+      <span class="alert-icon">⚠️</span>
+      <div>
+        <strong>Air Quality Alert: Pollution Level High!</strong>
+        <span id="alert-banner-detail">Threshold exceeded.</span>
+      </div>
+    </div>
+    <button id="dismiss-banner-btn" class="btn btn-sm btn-outline" type="button">Dismiss</button>
+  </div>
+
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-badge">AQI</div>
+      <div>
+        <h1>IoT Air Quality &amp; Pollution Monitor</h1>
+        <p class="subtitle">Real-time ESP32 &amp; MQTT Telemetry • Smart City / NCAP Alignment</p>
+      </div>
+    </div>
+
+    <div class="controls">
+      <div class="node-input-group">
+        <label for="node-id-input">Node ID</label>
+        <input id="node-id-input" type="text" value="ncap-aqi-node-042" placeholder="unique-node-id" />
+        <button id="connect-btn" class="btn btn-primary" type="button">Connect</button>
+      </div>
+
+      <div class="action-buttons">
+        <button id="demo-btn" class="btn btn-secondary" type="button">Demo Mode: Off</button>
+        <button id="sound-btn" class="btn btn-secondary" type="button" title="Toggle alert alarm sound">Sound: On</button>
+        <button id="export-csv-btn" class="btn btn-outline" type="button">Export CSV</button>
+      </div>
+    </div>
+  </header>
+
+  <section class="status-bar">
+    <div class="status-left">
+      <span id="conn-badge" class="status-pill disconnected">
+        <span class="dot"></span>
+        <span id="conn-text">Disconnected</span>
+      </span>
+      <span class="meta-item">Broker: <code>wss://broker.hivemq.com:8884/mqtt</code></span>
+      <span class="meta-item">Topic: <code id="topic-label">airquality/ncap-aqi-node-042/data</code></span>
+    </div>
+    <div class="status-right">
+      <span class="meta-item">Last Update: <strong id="last-update">Never</strong></span>
+      <button id="clear-history-btn" class="btn-link" type="button">Clear 24h Cache</button>
+    </div>
+  </section>
+
+  <main class="container">
+    <!-- Hero AQI Card + Sensor Cards -->
+    <section class="top-grid">
+      <article id="aqi-card" class="card aqi-hero">
+        <div class="aqi-hero-header">
+          <span class="card-label">Overall Air Quality Index (US EPA)</span>
+          <span id="dominant-pollutant" class="pill-tag">Dominant: --</span>
+        </div>
+        <div class="aqi-score-row">
+          <div id="aqi-value" class="aqi-number">--</div>
+          <div class="aqi-category-wrap">
+            <div id="aqi-category" class="aqi-category">Waiting for data…</div>
+            <p id="aqi-advice" class="aqi-advice">
+              Connect an ESP32 node, run simulator.py, or click <strong>Demo Mode</strong> to preview live data.
+            </p>
+          </div>
+        </div>
+        <div class="aqi-scale-bar" aria-hidden="true">
+          <span style="background:#10b981" title="0-50 Good"></span>
+          <span style="background:#eab308" title="51-100 Moderate"></span>
+          <span style="background:#f97316" title="101-150 Sensitive"></span>
+          <span style="background:#ef4444" title="151-200 Unhealthy"></span>
+          <span style="background:#a855f7" title="201-300 Very Unhealthy"></span>
+          <span style="background:#881337" title="301-500 Hazardous"></span>
+        </div>
+      </article>
+
+      <div class="metrics-grid">
+        <article class="card metric-card">
+          <div class="metric-header">
+            <span class="card-label">PM2.5</span>
+            <span class="unit">µg/m³</span>
+          </div>
+          <div id="pm25-val" class="metric-value">--</div>
+          <div class="gauge-track"><div id="pm25-bar" class="gauge-fill"></div></div>
+          <div class="metric-foot">Safe limit: &le; 35.4 • Alert: &gt; 100</div>
+        </article>
+
+        <article class="card metric-card">
+          <div class="metric-header">
+            <span class="card-label">PM10</span>
+            <span class="unit">µg/m³</span>
+          </div>
+          <div id="pm10-val" class="metric-value">--</div>
+          <div class="gauge-track"><div id="pm10-bar" class="gauge-fill"></div></div>
+          <div class="metric-foot">Safe limit: &le; 154 µg/m³</div>
+        </article>
+
+        <article class="card metric-card">
+          <div class="metric-header">
+            <span class="card-label">Gas / CO₂-eq (MQ-135)</span>
+            <span class="unit">ppm</span>
+          </div>
+          <div id="gas-val" class="metric-value">--</div>
+          <div class="gauge-track"><div id="gas-bar" class="gauge-fill"></div></div>
+          <div class="metric-foot">Normal: ~110 • Alert: &gt; 250</div>
+        </article>
+
+        <article class="card metric-card">
+          <div class="metric-header">
+            <span class="card-label">Temperature (DHT22)</span>
+            <span class="unit">°C</span>
+          </div>
+          <div id="temp-val" class="metric-value">--</div>
+          <div class="gauge-track"><div id="temp-bar" class="gauge-fill temp-fill"></div></div>
+          <div class="metric-foot">Ambient range: -10 to 55 °C</div>
+        </article>
+
+        <article class="card metric-card">
+          <div class="metric-header">
+            <span class="card-label">Humidity (DHT22)</span>
+            <span class="unit">% RH</span>
+          </div>
+          <div id="hum-val" class="metric-value">--</div>
+          <div class="gauge-track"><div id="hum-bar" class="gauge-fill hum-fill"></div></div>
+          <div class="metric-foot">RH &gt; 75% may affect PM optics</div>
+        </article>
+      </div>
+    </section>
+
+    <!-- Charts Section -->
+    <section class="charts-grid">
+      <article class="card chart-card">
+        <div class="card-header-row">
+          <h2>Live Stream (Last 60 Readings)</h2>
+          <span id="live-count" class="pill-tag">0 / 60</span>
+        </div>
+        <div class="chart-wrap">
+          <canvas id="live-chart"></canvas>
+        </div>
+      </article>
+
+      <article class="card chart-card">
+        <div class="card-header-row">
+          <h2>24-Hour Trend (Stored in Browser)</h2>
+          <span id="history-count" class="pill-tag">0 points</span>
+        </div>
+        <div class="chart-wrap">
+          <canvas id="history-chart"></canvas>
+        </div>
+      </article>
+    </section>
+
+    <!-- Alert History Log -->
+    <section class="card table-card">
+      <div class="card-header-row">
+        <h2>Alert History Log (PM2.5 &gt; 100 or Gas &gt; 250)</h2>
+        <button id="clear-alerts-btn" class="btn btn-sm btn-outline" type="button">Clear Log</button>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Timestamp</th>
+              <th>Node</th>
+              <th>Trigger</th>
+              <th>PM2.5 (µg/m³)</th>
+              <th>Gas (ppm)</th>
+              <th>AQI</th>
+              <th>Category</th>
+            </tr>
+          </thead>
+          <tbody id="alert-log-body">
+            <tr class="empty-row">
+              <td colspan="7">No threshold breaches recorded yet.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <span>ESP32 + SDS011 + MQ-135 + DHT22 • MQTT over WebSockets • US EPA 2024 AQI Standard</span>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
