@@ -35,7 +35,7 @@ MQ-135 + SDS011 + DHT22] ──▶ [ESP32 (Wi-Fi)] ──(MQTT / TLS WS)──�
 │ │
 ▼ (HTTP every 20s) ├──▶ [Web Dashboard (GitHub Pages)]
 [ThingSpeak Cloud] └──▶ [Node-RED] ──▶ [Telegram / Email / SMS]
-See [`docs/architecture.md`](docs/architecture.md) for the full Mermaid diagram and protocol details.
+
 
 ---
 
