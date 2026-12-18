@@ -1,0 +1,3 @@
+39 of the 52 rows have the wrong AQI. They were calculated with the old pre-2024 table, so they disagree with your dashboard and simulator by 1 to 10 points. The attached file fixes them, and 7 rows change category. This also means "Good" now appears only once. The 2024 limit for Good is 9.0 µg/m³ and most of your quiet readings are above it, so the category chart looks mostly Moderate. If you want a more balanced chart, lower a few early-morning PM2.5 values to about 5–8.
+
+The last rows are dated 19 Dec, which is after today. That's fine for sample data.
