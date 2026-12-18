@@ -5,7 +5,33 @@ A complete, end-to-end IoT environmental monitoring platform that measures **PM2
 Designed for smart-city pilots, campus monitoring, and public health awareness aligned with initiatives like **India's National Clean Air Programme (NCAP)**.
 
 ---
-
+## iot-air-quality-dashboard/
+├── README.md
+├── LICENSE
+├── .gitignore
+├── docs/
+│   ├── architecture.md
+│   ├── wiring.md
+│   ├── sensor-principles.md
+│   └── calibration.md
+├── firmware/
+│   └── air_quality_node/
+│       ├── air_quality_node.ino
+│       └── config.h.example
+├── dashboard/
+│   ├── index.html
+│   ├── style.css
+│   └── app.js
+├── simulator/
+│   ├── simulator.py
+│   └── requirements.txt
+├── node-red/
+│   └── flow.json
+├── analytics/
+│   ├── analyze.py
+│   └── sample_data.csv
+└── .github/workflows/
+    └── pages.yml
 ## Key Features
 
 - **Real-Time Edge Sensing (ESP32):**
