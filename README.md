@@ -66,7 +66,7 @@ MQ-135 + SDS011 + DHT22] ──▶ [ESP32 (Wi-Fi)] ──(MQTT / TLS WS)──�
 | **RGB LED** | `R` / `G` / `B` | `GPIO 25` / `26` / `27` | Via $220\ \Omega$ resistors; cathode to `GND` |
 | **Buzzer** | `+` / `-` | `GPIO 32` / `GND` | Active 3.3V buzzer |
 
-Full schematic and safety notes: [`docs/wiring.md`](docs/wiring.md).
+
 
 ---
 
