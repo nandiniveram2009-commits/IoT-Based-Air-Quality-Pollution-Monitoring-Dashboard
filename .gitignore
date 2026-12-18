@@ -1,0 +1,28 @@
+# Firmware secrets (never commit real Wi-Fi/API keys)
+firmware/air_quality_node/config.h
+
+# Arduino / PlatformIO build artifacts
+*.bin
+*.elf
+*.map
+.pio/
+build/
+
+# Python environments & caches
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+env/
+
+
+# Node-RED credentials & runtime state
+node-red/*_cred.json
+.node-red/
+
+# OS & IDE metadata
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
